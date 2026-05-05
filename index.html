@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ອານົງເບຍສົດ ແບງຫລວງ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#c8973a;--gold-dk:#a07828;--gold-lt:#f5e6c8;
+  --dark:#0d0d0d;--dk2:#141414;--dk3:#1c1c1c;--dk4:#242424;
+  --sur:#2a2a2a;--sur2:#323232;
+  --tx:#f0f0f0;--tx2:#b0b0b0;--tx3:#606060;
+  --bd:rgba(255,255,255,0.07);--bd2:rgba(200,151,58,0.22);
+  --ok:#2ecc71;--err:#e74c3c;--warn:#f39c12;
+  --r:14px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow-x:hidden;}
+body{font-family:'Noto Sans Lao','Noto Sans',sans-serif;background:var(--dark);color:var(--tx);min-height:100vh;}
+
+/* ─── SYNC BAR ─── */
+#sBar{
+  position:fixed;top:0;left:0;right:0;z-index:9999;height:26px;
+  background:var(--dk2);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+  font-size:11px;color:var(--tx2);
+}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--tx3);display:inline-block;margin-right:6px;vertical-align:middle;}
+.sdot.ok{background:var(--ok);animation:blink 1.8s ease infinite;}
+.sdot.busy{width:9px;height:9px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;background:transparent;}
+.sdot.err{background:var(--err);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+body{padding-top:26px;}
+
+/* ─── LOADING ─── */
+#loadScreen{
+  position:fixed;inset:0;top:26px;background:var(--dark);
+  z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+}
+.ld-logo{font-size:64px;animation:bounce .9s ease-in-out infinite alternate;}
+@keyframes bounce{to{transform:translateY(-12px)}}
+.ld-bar{width:200px;height:3px;background:var(--sur);border-radius:2px;overflow:hidden;}
+.ld-prog{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));animation:prog 1.4s ease infinite;}
+@keyframes prog{0%{width:0;margin-left:0}60%{width:80%;margin-left:0}100%{width:0;margin-left:100%}}
+
+/* ─── CUSTOMER ─── */
+#custView{min-height:100vh;}
+.mhdr{
+  position:sticky;top:26px;z-index:100;
+  background:rgba(13,13,13,0.97);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--bd);
+}
+.htop{display:flex;align-items:center;gap:12px;padding:10px 16px;}
+.slogo{
+  width:46px;height:46px;border-radius:12px;border:2px solid var(--gold);
+  background:var(--dk3);display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;overflow:hidden;transition:.3s;
+}
+.slogo img{width:100%;height:100%;object-fit:cover;}
+.sinfo{flex:1;min-width:0;}
+.sname{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ssub{font-size:11px;color:var(--tx3);margin-top:1px;}
+.hacts{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.cartbtn{
+  background:var(--gold);color:#000;border:none;border-radius:50px;
+  padding:9px 15px;cursor:pointer;font-size:13px;font-family:inherit;
+  font-weight:800;display:flex;align-items:center;gap:7px;transition:.2s;
+}
+.cartbtn:hover{background:var(--gold-dk);transform:translateY(-1px);}
+.ccount{background:#000;color:var(--gold);border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;}
+.abtn{background:var(--sur);border:1px solid var(--bd);color:var(--tx2);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:11px;font-family:inherit;transition:.2s;}
+.abtn:hover{border-color:var(--gold);color:var(--gold);}
+.lrow{display:flex;gap:4px;padding:0 16px 8px;}
+.lbtn{padding:4px 11px;border-radius:20px;border:1px solid var(--bd);background:transparent;color:var(--tx3);cursor:pointer;font-size:11px;font-family:inherit;transition:.2s;}
+.lbtn.on{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700;}
+.catnav{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;padding:0 10px;border-top:1px solid var(--bd);}
+.catnav::-webkit-scrollbar{display:none;}
+.catbtn{padding:9px 13px;background:transparent;border:none;color:var(--tx3);cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;border-bottom:2px solid transparent;transition:.2s;}
+.catbtn.on{color:var(--gold);border-bottom-color:var(--gold);font-weight:700;}
+
+.mbody{padding:14px;max-width:960px;margin:0 auto;padding-bottom:100px;}
+.tbar{background:var(--dk3);border:1px solid var(--bd2);border-radius:var(--rs);padding:9px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.tbar label{font-size:12px;font-weight:700;color:var(--gold);}
+.tbar input{border:1px solid var(--bd2);background:var(--dk4);border-radius:6px;padding:5px 10px;font-size:13px;font-family:inherit;outline:none;width:68px;color:var(--tx);}
+.tbar input:focus{border-color:var(--gold);}
+.csec{margin-bottom:28px;}
+.chtitle{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.chtitle::after{content:'';flex:1;height:1px;background:var(--bd);}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:11px;}
+.mcard{background:var(--dk3);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:.25s;position:relative;}
+.mcard:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 0 24px rgba(200,151,58,.18);}
+.cimg{width:100%;height:140px;overflow:hidden;background:var(--dk4);position:relative;}
+.cimg img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.mcard:hover .cimg img{transform:scale(1.06);}
+.noimg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:44px;background:linear-gradient(135deg,var(--dk4),var(--sur));}
+.cbadge{position:absolute;top:7px;right:7px;background:var(--gold);color:#000;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;}
+.cbadge.out{background:var(--tx3);color:#000;}
+.cbody{padding:10px 12px;}
+.cname{font-size:13px;font-weight:700;margin-bottom:3px;line-height:1.3;}
+.cdesc{font-size:11px;color:var(--tx3);margin-bottom:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.cfoot{display:flex;align-items:center;justify-content:space-between;}
+.cprice{font-size:16px;font-weight:800;color:var(--gold);}
+.ccur{font-size:9px;color:var(--tx3);}
+.addbtn{background:var(--gold);color:#000;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.2s;font-weight:700;line-height:1;}
+.addbtn:hover{background:var(--gold-dk);transform:scale(1.15);}
+.addbtn:disabled{background:var(--sur2);color:var(--tx3);cursor:default;transform:none;}
+
+/* ─── CART ─── */
+.cov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;backdrop-filter:blur(5px);}
+.cov.on{display:block;}
+.cdraw{position:fixed;right:0;top:26px;bottom:0;width:400px;background:var(--dk2);z-index:201;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s ease;border-left:1px solid var(--bd);}
+.cdraw.on{transform:translateX(0);}
+.chead{padding:16px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.chead h2{font-size:16px;font-weight:800;}
+.xbtn{background:var(--sur);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;color:var(--tx);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.citems{flex:1;overflow-y:auto;padding:14px;}
+.citem{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--bd);}
+.cthumb{width:50px;height:50px;border-radius:8px;background:var(--dk3);display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0;overflow:hidden;}
+.cthumb img{width:100%;height:100%;object-fit:cover;border-radius:8px;}
+.ciinfo{flex:1;}
+.cinm{font-size:13px;font-weight:700;margin-bottom:2px;}
+.cipr{font-size:12px;color:var(--gold);font-weight:700;}
+.cictrl{display:flex;align-items:center;gap:7px;margin-top:5px;}
+.cictrl button{background:var(--sur);border:1px solid var(--bd);border-radius:6px;width:25px;height:25px;cursor:pointer;font-size:13px;color:var(--tx);display:flex;align-items:center;justify-content:center;}
+.ciqty{font-weight:800;font-size:13px;min-width:20px;text-align:center;}
+.cirem{background:none!important;border:none!important;color:var(--err)!important;cursor:pointer;font-size:13px;padding:0 3px;}
+.cfoot{padding:14px 16px;border-top:1px solid var(--bd);}
+.osum{background:var(--dk3);border-radius:var(--rs);padding:12px 14px;margin-bottom:12px;border:1px solid var(--bd);}
+.srow{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--tx2);}
+.srow.tot{font-weight:800;font-size:15px;border-top:1px solid var(--bd2);margin-top:8px;padding-top:10px;color:var(--gold);}
+.cobtn{width:100%;padding:14px;background:var(--gold);color:#000;border:none;border-radius:var(--rs);font-size:15px;font-family:inherit;font-weight:800;cursor:pointer;transition:.2s;}
+.cobtn:hover{background:var(--gold-dk);}
+.ecart{text-align:center;padding:44px 20px;color:var(--tx3);}
+.ecart .ei{font-size:50px;margin-bottom:12px;opacity:.4;}
+
+/* ─── MODAL ─── */
+.movl{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(7px);}
+.movl.on{display:flex;}
+.modal{background:var(--dk2);border-radius:20px;width:100%;max-width:430px;overflow:hidden;border:1px solid var(--bd);}
+.mimgw{width:100%;height:210px;overflow:hidden;}
+.mimgw img{width:100%;height:100%;object-fit:cover;}
+.mnoimgp{width:100%;height:210px;display:flex;align-items:center;justify-content:center;font-size:70px;background:linear-gradient(135deg,var(--dk3),var(--dk4));}
+.mbody{padding:18px;}
+.mnm{font-size:19px;font-weight:800;margin-bottom:5px;}
+.mds{color:var(--tx2);font-size:13px;line-height:1.6;margin-bottom:12px;}
+.mpr{font-size:24px;font-weight:800;color:var(--gold);margin-bottom:14px;}
+.mftr{display:flex;align-items:center;gap:12px;}
+.mqty{display:flex;align-items:center;gap:12px;background:var(--dk3);border-radius:50px;padding:7px 16px;border:1px solid var(--bd);}
+.mqty button{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gold);font-weight:700;}
+.mqnum{font-size:17px;font-weight:800;min-width:22px;text-align:center;}
+.madd{flex:1;padding:12px;background:var(--gold);color:#000;border:none;border-radius:50px;font-size:14px;font-family:inherit;font-weight:800;cursor:pointer;transition:.2s;}
+.madd:hover{background:var(--gold-dk);}
+
+/* ─── LOGIN ─── */
+#loginSc{position:fixed;inset:0;top:26px;background:rgba(0,0,0,.9);z-index:10000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);}
+#loginSc.on{display:flex;}
+.lbox{background:var(--dk2);border-radius:20px;padding:38px;width:340px;text-align:center;border:1px solid var(--bd2);box-shadow:0 20px 60px rgba(0,0,0,.8);}
+.lbox h2{font-size:19px;font-weight:800;margin-bottom:6px;}
+.lbox p{color:var(--tx3);font-size:12px;margin-bottom:20px;}
+.lbox input{width:100%;padding:11px 14px;margin-bottom:9px;border:1px solid var(--bd);background:var(--dk3);border-radius:var(--rs);font-size:13px;font-family:inherit;outline:none;color:var(--tx);transition:.2s;}
+.lbox input:focus{border-color:var(--gold);}
+.lsbmt{width:100%;padding:13px;background:var(--gold);color:#000;border:none;border-radius:var(--rs);font-size:14px;font-family:inherit;font-weight:800;cursor:pointer;margin-bottom:9px;}
+.lbck{width:100%;padding:10px;background:transparent;color:var(--tx3);border:1px solid var(--bd);border-radius:var(--rs);font-size:12px;font-family:inherit;cursor:pointer;}
+.lerr{color:var(--err);font-size:11px;margin-top:7px;}
+
+/* ─── ADMIN ─── */
+#adminP{display:none;position:fixed;inset:0;top:26px;background:var(--dark);z-index:9999;flex-direction:column;overflow:hidden;}
+#adminP.on{display:flex;}
+.ahdr{background:var(--dk2);border-bottom:1px solid var(--bd);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0;}
+.atitle{font-size:15px;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:7px;}
+.liveb{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--ok);background:rgba(46,204,113,.1);padding:2px 8px;border-radius:20px;border:1px solid rgba(46,204,113,.2);}
+.ldot{width:5px;height:5px;border-radius:50%;background:var(--ok);animation:blink 1.2s infinite;}
+.atabs{display:flex;gap:3px;background:var(--dk3);border-radius:10px;padding:3px;flex:1;overflow-x:auto;scrollbar-width:none;}
+.atabs::-webkit-scrollbar{display:none;}
+.atab{padding:6px 13px;border-radius:8px;cursor:pointer;font-size:12px;transition:.2s;border:none;background:transparent;color:var(--tx3);white-space:nowrap;font-family:inherit;}
+.atab.on{background:var(--gold);color:#000;font-weight:800;}
+.acont{flex:1;overflow-y:auto;padding:18px;max-width:1100px;margin:0 auto;width:100%;}
+.asec{display:none;}
+.asec.on{display:block;}
+.acard{background:var(--dk2);border-radius:var(--r);border:1px solid var(--bd);padding:16px;margin-bottom:13px;}
+.acard h3{font-size:13px;font-weight:700;margin-bottom:14px;color:var(--gold);display:flex;align-items:center;gap:7px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:9px;}
+.fg label{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{padding:8px 11px;border:1px solid var(--bd);background:var(--dk3);border-radius:var(--rs);font-size:12px;font-family:inherit;outline:none;transition:.2s;color:var(--tx);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);}
+.fg select option{background:var(--dk3);}
+.btn{padding:8px 16px;border-radius:var(--rs);border:none;cursor:pointer;font-size:12px;font-family:inherit;font-weight:700;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+.bp{background:var(--gold);color:#000;}.bp:hover{background:var(--gold-dk);}
+.bd2{background:rgba(231,76,60,.12);color:var(--err);border:1px solid rgba(231,76,60,.25);}.bd2:hover{background:rgba(231,76,60,.2);}
+.bs{background:var(--sur);border:1px solid var(--bd);color:var(--tx);}.bs:hover{background:var(--sur2);}
+.bok{background:rgba(46,204,113,.12);color:var(--ok);border:1px solid rgba(46,204,113,.25);}.bok:hover{background:rgba(46,204,113,.2);}
+.bsm{padding:5px 10px;font-size:11px;}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px;}
+.scard{background:var(--dk2);border-radius:var(--r);border:1px solid var(--bd);padding:13px 15px;}
+.snum{font-size:22px;font-weight:800;color:var(--gold);}
+.slbl{font-size:10px;color:var(--tx3);margin-top:3px;}
+.otbl{width:100%;border-collapse:collapse;font-size:11px;}
+.otbl th{background:var(--dk3);color:var(--tx2);padding:8px 10px;text-align:left;font-weight:700;border-bottom:1px solid var(--bd);}
+.otbl td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:middle;}
+.otbl tr:hover td{background:var(--dk3);}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;}
+.bok2{background:rgba(46,204,113,.12);color:var(--ok);}
+.bpend{background:rgba(200,151,58,.15);color:var(--gold);}
+.bout{background:rgba(255,255,255,.06);color:var(--tx3);}
+.madmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:9px;}
+.mac{background:var(--dk3);border-radius:var(--rs);border:1px solid var(--bd);padding:11px;display:flex;gap:11px;align-items:center;}
+.mth{width:54px;height:54px;border-radius:8px;overflow:hidden;background:var(--dk4);display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0;}
+.mth img{width:100%;height:100%;object-fit:cover;}
+.rch{display:flex;align-items:flex-end;gap:5px;height:90px;padding:6px 0;}
+.rbar{flex:1;background:var(--sur);border-radius:4px 4px 0 0;position:relative;min-height:3px;transition:.3s;cursor:pointer;}
+.rbar:hover{opacity:.7;}
+.rlbl{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--tx3);white-space:nowrap;}
+.rval{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;color:var(--gold);white-space:nowrap;}
+.qbox{text-align:center;padding:18px;}
+.upbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1.5px dashed var(--gold);border-radius:var(--rs);cursor:pointer;color:var(--gold);font-size:12px;font-weight:600;transition:.2s;}
+.upbtn:hover{background:rgba(200,151,58,.08);}
+input[type=file]{display:none;}
+.ip{width:70px;height:70px;border-radius:8px;object-fit:cover;border:2px solid var(--bd2);margin-top:7px;}
+.lp{width:82px;height:82px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin-top:7px;}
+.fb{display:flex;justify-content:space-between;align-items:center;}
+
+/* ─── ORDER ALERT ─── */
+.oalert{
+  position:fixed;bottom:22px;right:20px;
+  background:var(--dk2);color:var(--tx);
+  border-radius:14px;padding:13px 15px;z-index:99999;
+  max-width:295px;border:1px solid var(--gold);
+  box-shadow:0 6px 35px rgba(0,0,0,.75),0 0 25px rgba(200,151,58,.2);
+  animation:slideIn .35s ease;
+}
+@keyframes slideIn{from{transform:translateX(115%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:86px;left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--dk3);border:1px solid var(--bd2);
+  color:var(--tx);padding:9px 18px;border-radius:50px;
+  font-size:12px;font-weight:700;z-index:99999;
+  opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;
+  box-shadow:0 4px 18px rgba(0,0,0,.6);
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ─── MOBILE NAV ─── */
+.mnav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:rgba(13,13,13,.97);border-top:1px solid var(--bd);
+  z-index:150;padding:5px 0;backdrop-filter:blur(18px);
+}
+.mnavi{display:flex;justify-content:space-around;}
+.mnvb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:var(--tx3);cursor:pointer;font-family:inherit;padding:5px 1px;transition:.2s;}
+.mnvb.on{color:var(--gold);}
+.mni{font-size:19px;position:relative;}
+.mnl{font-size:9px;font-weight:700;}
+.cbd{position:absolute;top:-4px;right:-6px;background:var(--gold);color:#000;border-radius:50%;width:15px;height:15px;font-size:8px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:640px){
+  .igrid{grid-template-columns:1fr 1fr;gap:8px;}
+  .sgrid{grid-template-columns:1fr 1fr;}
+  .frow{grid-template-columns:1fr;}
+  .madmg{grid-template-columns:1fr;}
+  .cdraw{width:100%;top:auto;border-radius:20px 20px 0 0;border:none;border-top:1px solid var(--bd);}
+  .cdraw.on{top:26px;}
+  .mnav{display:block;}
+  .mbody{padding-bottom:88px;}
+  .movl{align-items:flex-end;padding:0;}
+  .modal{border-radius:20px 20px 0 0;max-width:100%;}
+  .oalert{bottom:78px;right:10px;left:10px;max-width:100%;}
+  .toast{bottom:78px;}
+  .ahdr{padding:9px 12px;}
+  .acont{padding:11px;}
+  .cimg{height:120px;}
+  .snum{font-size:18px;}
+}
+@media(max-width:380px){.igrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadScreen">
+  <div class="ld-logo">🍺</div>
+  <div style="color:var(--tx2);font-size:13px" id="ldTxt">ກຳລັງໂຫລດ...</div>
+  <div class="ld-bar"><div class="ld-prog"></div></div>
+</div>
+
+<!-- SYNC BAR -->
+<div id="sBar">
+  <div style="display:flex;align-items:center">
+    <span class="sdot" id="sdot"></span>
+    <span id="stxt">ກຳລັງເຊື່ອມຕໍ່...</span>
+  </div>
+  <span id="stm" style="font-size:10px;opacity:.5"></span>
+</div>
+
+<!-- LOGIN -->
+<div id="loginSc">
+  <div class="lbox">
+    <div style="font-size:44px;margin-bottom:12px">🍺</div>
+    <h2>Admin Panel</h2>
+    <p>ອານົງເບຍສົດ ແບງຫລວງ</p>
+    <input type="text" id="lu" placeholder="Username" autocomplete="username"/>
+    <input type="password" id="lp" placeholder="Password" autocomplete="current-password"/>
+    <button class="lsbmt" onclick="doLogin()">ເຂົ້າລະບົບ</button>
+    <button class="lbck" onclick="closeLogin()">← ກັບໄປໜ້າເມນູ</button>
+    <p class="lerr" id="lerr"></p>
+    <p style="font-size:10px;color:var(--tx3);margin-top:10px">Default: admin / admin123</p>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminP">
+  <div class="ahdr">
+    <div class="atitle">🍺 Admin <span class="liveb"><span class="ldot"></span>LIVE</span></div>
+    <div class="atabs" id="atabs">
+      <button class="atab on" onclick="showTab('dash',this)">📊 Dashboard</button>
+      <button class="atab" onclick="showTab('menu',this)">🍽 ເມນູ</button>
+      <button class="atab" onclick="showTab('orders',this)">📋 ອໍເດີ <span id="pbadge" style="display:none;background:var(--err);color:#fff;border-radius:50%;padding:1px 5px;font-size:9px;margin-left:2px"></span></button>
+      <button class="atab" onclick="showTab('fin',this)">💰 ການເງິນ</button>
+      <button class="atab" onclick="showTab('set',this)">⚙ ຕັ້ງຄ່າ</button>
+      <button class="atab" onclick="showTab('qr',this)">📱 QR</button>
+    </div>
+    <div style="display:flex;gap:7px;flex-shrink:0">
+      <button class="btn bs bsm" onclick="closeAdmin()">← ໜ້າເມນູ</button>
+      <button class="btn bd2 bsm" onclick="logout()">ອອກ</button>
+    </div>
+  </div>
+  <div class="acont">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dash" class="asec on">
+      <div class="acard" style="background:linear-gradient(135deg,var(--dk3),var(--dk4));border-color:var(--bd2);margin-bottom:10px">
+        <div class="fb">
+          <div>
+            <div style="font-size:10px;color:var(--tx3);margin-bottom:4px">☁ Real-time Cloud Sync</div>
+            <div id="dashSync" style="font-size:13px;font-weight:700;color:var(--gold)">ກຳລັງໂຫລດ...</div>
+          </div>
+          <button onclick="forcePush()" class="btn bp bsm">☁ Push</button>
+        </div>
+      </div>
+      <div class="sgrid" id="dstats"></div>
+      <div class="acard">
+        <h3>📈 ລາຍໄດ້ 7 ວັນ</h3>
+        <div class="rch" id="rch"></div><div style="height:26px"></div>
+      </div>
+      <div class="acard"><h3>🧾 ອໍເດີລ່າສຸດ</h3><div id="recO"></div></div>
+    </div>
+
+    <!-- MENU -->
+    <div id="tab-menu" class="asec">
+      <div class="acard">
+        <div class="fb" style="margin-bottom:13px">
+          <h3>➕ ເພີ່ມ/ແກ້ໄຂ</h3>
+          <button class="btn bs bsm" onclick="clrForm()">+ ໃໝ່</button>
+        </div>
+        <input type="hidden" id="eid">
+        <div class="frow">
+          <div class="fg"><label>ຊື່ (ລາວ)</label><input id="mnlo" placeholder="ຊື່ເມນູ"/></div>
+          <div class="fg"><label>Name (EN)</label><input id="mnen" placeholder="Menu Name"/></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>名称 (中文)</label><input id="mnzh" placeholder="菜单名称"/></div>
+          <div class="fg"><label>ໝວດ</label>
+            <select id="mcat">
+              <option value="beer">🍺 ເບຍ</option><option value="food">🍖 ອາຫານ</option>
+              <option value="snack">🍿 ຂອງຫວ່ານ</option><option value="softdrink">🥤 ເຄື່ອງດື່ມ</option>
+              <option value="whiskey">🥃 ວິສກີ</option><option value="special">⭐ ພິເສດ</option>
+            </select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>ລາຄາ (ກີບ)</label><input id="mpr" type="number" placeholder="0"/></div>
+          <div class="fg"><label>ສະຖານະ</label>
+            <select id="mst"><option value="available">✅ ມີ</option><option value="unavailable">❌ ໝົດ</option></select>
+          </div>
+        </div>
+        <div class="fg"><label>ລາຍລະອຽດ (ລາວ)</label><textarea id="mdlo" rows="2"></textarea></div>
+        <div class="frow">
+          <div class="fg"><label>Desc (EN)</label><textarea id="mden" rows="2"></textarea></div>
+          <div class="fg"><label>描述 (中文)</label><textarea id="mdzh" rows="2"></textarea></div>
+        </div>
+        <div class="fg">
+          <label>ຮູບພາບ</label>
+          <div style="display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap">
+            <label class="upbtn" for="mif">📷 ເລືອກຮູບ</label>
+            <input type="file" id="mif" accept="image/*" onchange="prevImg(this)"/>
+            <img id="mip" class="ip" src="" style="display:none"/>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn bp" onclick="saveMenu()">💾 ບັນທຶກ + Sync</button>
+          <button class="btn bs" onclick="clrForm()">🗑 ລ້າງ</button>
+        </div>
+      </div>
+      <div class="acard">
+        <div class="fb" style="margin-bottom:11px">
+          <h3>📋 ເມນູທັງໝົດ</h3>
+          <input id="msearch" placeholder="🔍 ຄົ້ນຫາ..." oninput="renderAMenu()"
+            style="padding:5px 11px;border:1px solid var(--bd);background:var(--dk3);border-radius:6px;font-size:11px;outline:none;color:var(--tx);width:150px"/>
+        </div>
+        <div class="madmg" id="admenu"></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="tab-orders" class="asec">
+      <div class="acard">
+        <div class="fb" style="margin-bottom:11px">
+          <h3>📋 ລາຍການ <span class="liveb"><span class="ldot"></span>Live</span></h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select id="ofilt" onchange="renderOA()"
+              style="padding:5px 9px;border:1px solid var(--bd);background:var(--dk3);border-radius:6px;font-size:11px;outline:none;color:var(--tx)">
+              <option value="all">ທັງໝົດ</option><option value="pending">ລໍຖ້າ</option><option value="done">ສຳເລັດ</option>
+            </select>
+            <button class="btn bs bsm" onclick="prtAll()">🖨 ພິມ</button>
+            <button class="btn bd2 bsm" onclick="if(confirm('ລ້າງໝົດ?'))clrO()">🗑 ລ້າງ</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="otbl">
+            <thead><tr><th>#</th><th>ໂຕ໊ະ</th><th>ລາຍການ</th><th>ຍອດ</th><th>ເວລາ</th><th>ສະຖານະ</th><th>ຈັດການ</th></tr></thead>
+            <tbody id="obody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINANCE -->
+    <div id="tab-fin" class="asec">
+      <div class="sgrid" id="fstats"></div>
+      <div class="acard">
+        <h3>💰 ບັນທຶກ</h3>
+        <div class="frow">
+          <div class="fg"><label>ປະເພດ</label>
+            <select id="ftype"><option value="income">💚 ລາຍຮັບ</option><option value="expense">🔴 ລາຍຈ່າຍ</option></select>
+          </div>
+          <div class="fg"><label>ຈຳນວນ (ກີບ)</label><input id="famt" type="number" placeholder="0"/></div>
+        </div>
+        <div class="fg"><label>ລາຍລະອຽດ</label><input id="fdsc" placeholder="ລາຍລະອຽດ..."/></div>
+        <button class="btn bp" onclick="addFin()">➕ ບັນທຶກ</button>
+      </div>
+      <div class="acard">
+        <div class="fb" style="margin-bottom:11px">
+          <h3>📊 ລາຍງານ</h3>
+          <button class="btn bs bsm" onclick="expData()">📤 Export</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="otbl">
+            <thead><tr><th>ວັນທີ</th><th>ປະເພດ</th><th>ລາຍລະອຽດ</th><th>ຈຳນວນ</th></tr></thead>
+            <tbody id="fbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="tab-set" class="asec">
+      <div class="acard">
+        <h3>🏪 ຂໍ້ມູນຮ້ານ</h3>
+        <div class="frow">
+          <div class="fg"><label>ຊື່ (ລາວ)</label><input id="snlo"/></div>
+          <div class="fg"><label>Name (EN)</label><input id="snen"/></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label>名称 (中文)</label><input id="snzh"/></div>
+          <div class="fg"><label>ເບີໂທ</label><input id="sph"/></div>
+        </div>
+        <div class="fg"><label>ທີ່ຢູ່</label><input id="sadd"/></div>
+        <div class="fg">
+          <label>ໂລໂກ້</label>
+          <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+            <label class="upbtn" for="lf">🖼 ເລືອກ</label>
+            <input type="file" id="lf" accept="image/*" onchange="upLogo(this)"/>
+            <img id="lp" class="lp" src="" style="display:none"/>
+            <div id="lph" style="width:72px;height:72px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:30px">🍺</div>
+          </div>
+        </div>
+        <button class="btn bp" onclick="saveSets()">💾 ບັນທຶກ + Sync</button>
+      </div>
+      <div class="acard">
+        <h3>🔒 ປ່ຽນລະຫັດ</h3>
+        <div class="frow">
+          <div class="fg"><label>Username ໃໝ່</label><input id="nu"/></div>
+          <div class="fg"><label>Password ໃໝ່</label><input type="password" id="np"/></div>
+        </div>
+        <button class="btn bp" onclick="chPass()">🔒 ປ່ຽນ</button>
+      </div>
+      <div class="acard">
+        <h3>🗑 ຈັດການຂໍ້ມູນ</h3>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn bd2 bsm" onclick="if(confirm('ລ້າງອໍເດີ?'))clrO()">ລ້າງອໍເດີ</button>
+          <button class="btn bd2 bsm" onclick="if(confirm('ລ້າງການເງິນ?'))clrFin()">ລ້າງການເງິນ</button>
+          <button class="btn bs bsm" onclick="expData()">📤 Export JSON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR -->
+    <div id="tab-qr" class="asec">
+      <div class="acard">
+        <h3>📱 QR Code ເມນູ</h3>
+        <div style="background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.2);border-radius:var(--rs);padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--ok)">
+          ✅ ທຸກ device ສະແກນ QR ດຽວ → ໃຊ້ຂໍ້ມູນ Real-time ດຽວກັນ<br>
+          ✅ ອໍເດີຈາກທຸກ device → ແຈ້ງ Admin ດຽວກັນທັນທີ<br>
+          ✅ ປ່ຽນເມນູ/ໂລໂກ້/ສະຖານະ → ທຸກໜ້າ refresh ທັນທີ
+        </div>
+        <div class="qbox"><div id="qrc"></div><p style="margin-top:11px;font-size:10px;color:var(--tx3)" id="qurl"></p></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">
+          <button class="btn bp" onclick="dlQR()">⬇ ດາວໂຫລດ QR</button>
+          <button class="btn bs" onclick="shareUrl()">📤 ແຊ URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER VIEW -->
+<div id="custView">
+  <div class="mhdr">
+    <div class="htop">
+      <div class="slogo" id="slogo">🍺</div>
+      <div class="sinfo">
+        <div class="sname" id="sname">ອານົງເບຍສົດ</div>
+        <div class="ssub" id="ssub">📍 ແບງຫລວງ, ວຽງຈັນ</div>
+      </div>
+      <div class="hacts">
+        <div class="lrow" style="padding:0">
+          <button class="lbtn on" onclick="setLang('lo')">ລາວ</button>
+          <button class="lbtn" onclick="setLang('en')">EN</button>
+          <button class="lbtn" onclick="setLang('zh')">中</button>
+        </div>
+        <button class="cartbtn" onclick="openCart()">🛒 <span class="ccount" id="ccount">0</span></button>
+        <button class="abtn" onclick="openLogin()">⚙</button>
+      </div>
+    </div>
+    <div class="catnav" id="catnav"></div>
+  </div>
+  <div class="mbody" id="mbody">
+    <div class="tbar">
+      <label id="tlbl">🪑 ໝາຍເລກໂຕ໊ະ:</label>
+      <input id="tnum" type="text" placeholder="01" value="01"/>
+    </div>
+    <div id="mcont"></div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cov" id="cov" onclick="closeCart()"></div>
+<div class="cdraw" id="cdraw">
+  <div class="chead"><h2 id="ctitle">🛒 ລາຍການ</h2><button class="xbtn" onclick="closeCart()">✕</button></div>
+  <div class="citems" id="citems"></div>
+  <div class="cfoot" id="cfoot"></div>
+</div>
+
+<!-- MODAL -->
+<div class="movl" id="imodal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div id="mimg"></div>
+    <div class="mbody">
+      <div class="mnm" id="mnm"></div>
+      <div class="mds" id="mds"></div>
+      <div class="mpr" id="mpr"></div>
+      <div class="mftr">
+        <div class="mqty">
+          <button onclick="mqc(-1)">−</button>
+          <span class="mqnum" id="mqn">1</span>
+          <button onclick="mqc(1)">+</button>
+        </div>
+        <button class="madd" id="madd" onclick="addModal()">➕ ເພີ່ມ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- MOBILE NAV -->
+<div class="mnav">
+  <div class="mnavi">
+    <button class="mnvb on" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <span class="mni">🍽</span><span class="mnl">ເມນູ</span>
+    </button>
+    <button class="mnvb" onclick="openCart()">
+      <span class="mni">🛒<span class="cbd" id="mb">0</span></span><span class="mnl">ກະຕ່າ</span>
+    </button>
+    <button class="mnvb" onclick="myOrd()">
+      <span class="mni">📋</span><span class="mnl">ລາຍການ</span>
+    </button>
+    <button class="mnvb" onclick="cycLang()">
+      <span class="mni">🌐</span><span class="mnl" id="mlnm">ລາວ</span>
+    </button>
+    <button class="mnvb" onclick="openLogin()">
+      <span class="mni">⚙</span><span class="mnl">Admin</span>
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ================================================================
+// REAL-TIME CROSS-DEVICE SYNC ENGINE
+// Uses Anthropic API as a shared persistent KV store.
+// All devices polling the same key get the same data in real-time.
+// ================================================================
+
+const STORE_KEY = 'anong_realtime_v4';
+const POLL_MS   = 2000;    // poll every 2s for snappy real-time feel
+const PUSH_DEBOUNCE = 300; // debounce writes
+
+let DB = null;
+let lastHash = '';
+let knownOIDs = new Set();
+let pollTimer = null;
+let pushTimer = null;
+let pushing = false;
+let initialized = false;
+
+// ── Hash for change detection ──
+function hash(d) {
+  const s = JSON.stringify(d);
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+  return h.toString(36);
+}
+
+// ── Cloud I/O via window.storage (shared=true → cross-device) ──
+async function cGet() {
+  try {
+    const r = await window.storage.get(STORE_KEY, true);
+    if (r && r.value) return JSON.parse(r.value);
+  } catch(e) {}
+  return null;
+}
+async function cSet(data) {
+  try {
+    const r = await window.storage.set(STORE_KEY, JSON.stringify(data), true);
+    return !!r;
+  } catch(e) { return false; }
+}
+
+// ── Default DB ──
+function defaultDB() {
+  return {
+    settings:{
+      nameLo:'ອານົງເບຍສົດ ແບງຫລວງ',nameEn:'Anong Fresh Beer',nameZh:'阿侬鲜啤',
+      phone:'020 xxxx xxxx',address:'ແບງຫລວງ, ວຽງຈັນ',logo:'',
+      username:'admin',password:'admin123'
+    },
+    menu:[
+      {id:1,nlo:'ເບຍລາວ ກ່ານ',nen:'Beerlao Can',nzh:'老挝啤酒罐',cat:'beer',price:15000,dlo:'ເບຍລາວ ກ່ານ ເຢັນໆ',den:'Cold Beerlao can',dzh:'清凉啤酒罐',img:'',st:'available'},
+      {id:2,nlo:'ເບຍລາວ ຂວດ',nen:'Beerlao Bottle',nzh:'老挝啤酒瓶',cat:'beer',price:15000,dlo:'ຄລາສສິກ',den:'Classic bottle',dzh:'经典啤酒瓶',img:'',st:'available'},
+      {id:3,nlo:'ເບຍດຳ',nen:'Dark Beer',nzh:'黑啤',cat:'beer',price:18000,dlo:'ລົດຊາດໜັກ',den:'Rich dark beer',dzh:'浓郁黑啤',img:'',st:'available'},
+      {id:4,nlo:'ໄກ່ທອດ',nen:'Fried Chicken',nzh:'炸鸡',cat:'food',price:45000,dlo:'ໄກ່ທອດກອບ',den:'Crispy chicken',dzh:'香脆炸鸡',img:'',st:'available'},
+      {id:5,nlo:'ປາທອດ',nen:'Fried Fish',nzh:'炸鱼',cat:'food',price:55000,dlo:'ປາທອດ ກອບ',den:'Crispy fish',dzh:'香脆炸鱼',img:'',st:'available'},
+      {id:6,nlo:'ໝາກໄມ້ລວມ',nen:'Mixed Fruits',nzh:'水果拼盘',cat:'snack',price:35000,dlo:'ຜົນໄມ້ສົດ',den:'Fresh fruits',dzh:'新鲜水果',img:'',st:'available'},
+      {id:7,nlo:'ກ້ວຍທອດ',nen:'Banana Fritters',nzh:'炸香蕉',cat:'snack',price:20000,dlo:'ຫວານ ກອບ',den:'Sweet & crispy',dzh:'香甜炸香蕉',img:'',st:'available'},
+      {id:8,nlo:'ໂຄ້ກ',nen:'Coca Cola',nzh:'可乐',cat:'softdrink',price:10000,dlo:'ໂຄ້ກ ເຢັນ',den:'Cold Coke',dzh:'冰可乐',img:'',st:'available'},
+      {id:9,nlo:'ນ້ຳໝາກໄຮ',nen:'Watermelon Juice',nzh:'西瓜汁',cat:'softdrink',price:15000,dlo:'ສົດ',den:'Fresh juice',dzh:'新鲜西瓜汁',img:'',st:'available'},
+      {id:10,nlo:'ວິສກີ ດ່ານ',nen:'Whiskey Bottle',nzh:'威士忌',cat:'whiskey',price:150000,dlo:'ນຳເຂົ້າ',den:'Imported',dzh:'进口威士忌',img:'',st:'available'},
+      {id:11,nlo:'ເຊດ VIP',nen:'VIP Set',nzh:'VIP套餐',cat:'special',price:350000,dlo:'ເບຍ+ອາຫານ+ຜົນໄມ້',den:'Beer+Food+Fruits',dzh:'啤酒+美食+水果',img:'',st:'available'},
+      {id:12,nlo:'ໄຂ່ທອດ',nen:'Fried Egg',nzh:'煎蛋',cat:'food',price:10000,dlo:'ໄຂ່ທອດ ທຽມ',den:'Garlic egg',dzh:'蒜香煎蛋',img:'',st:'available'},
+    ],
+    orders:[],finance:[],
+    nMid:13,nOid:1,nFid:1
+  };
+}
+
+// ── INIT: load from cloud, start polling ──
+async function init() {
+  setSyn('busy','ກຳລັງໂຫລດ...');
+  ldTxt('ກຳລັງດຶງຂໍ້ມູນ cloud...');
+  try {
+    const cloud = await cGet();
+    if (cloud) {
+      DB = cloud;
+      fixDB();
+    } else {
+      DB = defaultDB();
+      await cSet(DB);
+    }
+    DB.orders.forEach(o => knownOIDs.add(o.id));
+    lastHash = hash(DB);
+    setSyn('ok','✅ Real-time Sync ເປີດ · ທຸກ device ໃຊ້ຂໍ້ມູນດຽວ');
+  } catch(e) {
+    DB = defaultDB();
+    setSyn('err','⚠ ໃຊ້ຂໍ້ມູນ local');
+  }
+  initialized = true;
+  hide('loadScreen');
+  renderAll();
+  startPoll();
+}
+
+function fixDB() {
+  if (!DB.settings.username) DB.settings.username = 'admin';
+  if (!DB.settings.password) DB.settings.password = 'admin123';
+  if (!DB.nMid) DB.nMid = (DB.menu||[]).length + 13;
+  if (!DB.nOid) DB.nOid = (DB.orders||[]).length + 1;
+  if (!DB.nFid) DB.nFid = (DB.finance||[]).length + 1;
+  if (!DB.finance) DB.finance = [];
+}
+
+// ── PUSH: write to cloud (debounced) ──
+function schedulePush() {
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(doPush, PUSH_DEBOUNCE);
+}
+async function doPush() {
+  if (!initialized || pushing) return;
+  const h = hash(DB);
+  if (h === lastHash) return;
+  pushing = true;
+  setSyn('busy','ກຳລັງ sync...');
+  const ok = await cSet(DB);
+  if (ok) {
+    lastHash = h;
+    const t = new Date().toLocaleTimeString('lo');
+    setSyn('ok','✅ Sync ສຳເລັດ · '+t);
+    const ds = document.getElementById('dashSync');
+    if (ds) ds.textContent = '✅ ອັບເດດ · '+t;
+  } else {
+    setSyn('err','⚠ Sync ລົ້ມ — ກຳລັງລອງໃໝ່');
+  }
+  pushing = false;
+}
+async function forcePush() {
+  lastHash = '';
+  await doPush();
+  toast('☁ Push ສຳເລັດ');
+}
+
+// ── POLL: pull changes from cloud ──
+async function doPull() {
+  if (pushing) return;
+  try {
+    const cloud = await cGet();
+    if (!cloud) return;
+    const ch = hash(cloud);
+    if (ch === lastHash) return;  // no remote changes
+
+    // Detect new orders
+    const newO = cloud.orders.filter(o => !knownOIDs.has(o.id));
+    const menuChanged   = hash(cloud.menu)     !== hash(DB.menu);
+    const settingChanged= hash(cloud.settings) !== hash(DB.settings);
+
+    DB = cloud;
+    fixDB();
+    DB.orders.forEach(o => knownOIDs.add(o.id));
+    lastHash = ch;
+
+    // ── Propagate ALL changes to every open view ──
+    if (isAdminOpen()) {
+      // Admin: refresh whichever tab is active
+      const active = document.querySelector('.atab.on');
+      if (active) {
+        const txt = active.textContent;
+        if (txt.includes('Dashboard')) renderDash();
+        if (txt.includes('ເມນູ'))     renderAMenu();
+        if (txt.includes('ອໍເດີ'))    renderOA();
+        if (txt.includes('ການເງິນ'))  renderFin();
+        if (txt.includes('ຕັ້ງຄ່າ'))  loadSets();
+      }
+      // Alert on new orders (from customer devices)
+      if (newO.length) { newO.forEach(o => showOAlert(o)); updatePB(); }
+    } else {
+      // Customer view: full re-render if menu or settings changed
+      if (menuChanged || settingChanged || newO.length) {
+        renderAll();
+      }
+    }
+    setSyn('ok','✅ อัปเดต · '+new Date().toLocaleTimeString('lo'));
+  } catch(e) {}
+}
+function startPoll() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(doPull, POLL_MS);
+}
+
+// ── Render everything (used after pull) ──
+function renderAll() {
+  renderMenu();
+  updateShop();
+  updateCC();
+}
+
+// ── Sync UI ──
+function setSyn(type, msg) {
+  const d = document.getElementById('sdot');
+  const s = document.getElementById('stxt');
+  d.className = 'sdot';
+  if (type==='ok')   d.classList.add('ok');
+  if (type==='busy') d.classList.add('busy');
+  if (type==='err')  d.classList.add('err');
+  s.textContent = msg;
+  document.getElementById('stm').textContent = new Date().toLocaleTimeString('lo');
+}
+function ldTxt(t){ const e=document.getElementById('ldTxt'); if(e) e.textContent=t; }
+function hide(id){ const e=document.getElementById(id); if(e) e.style.display='none'; }
+function isAdminOpen(){ return document.getElementById('adminP').classList.contains('on'); }
+function updatePB(){
+  const p=DB.orders.filter(o=>o.status==='pending').length;
+  const b=document.getElementById('pbadge');
+  if(b){b.textContent=p;b.style.display=p>0?'inline':'none';}
+}
+
+// ================================================================
+// LANGUAGE
+// ================================================================
+let lang='lo', langIdx=0;
+const LKEYS=['lo','en','zh'], LLBLS=['ລາວ','EN','中文'];
+const T={
+  lo:{ct:'🛒 ລາຍການ',co:'✅ ຢືນຢັນ',tot:'ຍອດລວມ',tlbl:'🪑 ໝາຍເລກໂຕ໊ະ:',ac:'➕ ເພີ່ມ',ec:'ບໍ່ມີ',cur:'ກີບ',
+      cats:{beer:'🍺 ເບຍ',food:'🍖 ອາຫານ',snack:'🍿 ຂອງຫວ່ານ',softdrink:'🥤 ເຄື່ອງດື່ມ',whiskey:'🥃 ວິສກີ',special:'⭐ ພິເສດ'}},
+  en:{ct:'🛒 My Order',co:'✅ Place Order',tot:'Total',tlbl:'🪑 Table No:',ac:'➕ Add to Cart',ec:'Cart is empty',cur:'LAK',
+      cats:{beer:'🍺 Beer',food:'🍖 Food',snack:'🍿 Snack',softdrink:'🥤 Soft Drink',whiskey:'🥃 Whiskey',special:'⭐ Special'}},
+  zh:{ct:'🛒 我的订单',co:'✅ 确认下单',tot:'总计',tlbl:'🪑 桌号:',ac:'➕ 加入',ec:'购物车为空',cur:'基普',
+      cats:{beer:'🍺 啤酒',food:'🍖 美食',snack:'🍿 小吃',softdrink:'🥤 软饮',whiskey:'🥃 威士忌',special:'⭐ 特别'}}
+};
+const EMO={beer:'🍺',food:'🍖',snack:'🍿',softdrink:'🥤',whiskey:'🥃',special:'⭐'};
+const CATS=['beer','food','snack','softdrink','whiskey','special'];
+
+function t(k){return(T[lang]||T.lo)[k]||k;}
+function cl(c){return((T[lang]||T.lo).cats||{})[c]||c;}
+function mn(m){return({lo:m.nlo,en:m.nen,zh:m.nzh}[lang]||m.nlo);}
+function md(m){return({lo:m.dlo,en:m.den,zh:m.dzh}[lang]||m.dlo);}
+function ce(c){return EMO[c]||'🍽';}
+
+function setLang(l){
+  lang=l; langIdx=LKEYS.indexOf(l);
+  document.querySelectorAll('.lbtn').forEach(b=>b.classList.toggle('on',b.textContent.trim()===({lo:'ລາວ',en:'EN',zh:'中'}[l])));
+  document.getElementById('mlnm').textContent=LLBLS[langIdx];
+  renderMenu(); renderCart(); updateShop();
+  document.getElementById('tlbl').textContent=t('tlbl');
+}
+function cycLang(){langIdx=(langIdx+1)%3; setLang(LKEYS[langIdx]);}
+
+// ================================================================
+// AUTH
+// ================================================================
+let loggedIn=false;
+function openLogin(){document.getElementById('loginSc').classList.add('on');}
+function closeLogin(){document.getElementById('loginSc').classList.remove('on');}
+function doLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  if(u===DB.settings.username&&p===DB.settings.password){
+    loggedIn=true;closeLogin();openAdmin();
+    document.getElementById('lerr').textContent='';
+  }else{document.getElementById('lerr').textContent='❌ Username/Password ຜິດ!';}
+}
+document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+function logout(){loggedIn=false;closeAdmin();}
+
+// ================================================================
+// ADMIN
+// ================================================================
+function openAdmin(){
+  document.getElementById('adminP').classList.add('on');
+  renderDash();renderAMenu();renderOA();renderFin();loadSets();genQR();updatePB();
+}
+function closeAdmin(){document.getElementById('adminP').classList.remove('on');}
+
+function showTab(id,btn){
+  document.querySelectorAll('.asec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.atab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  if(btn)btn.classList.add('on');
+  if(id==='dash')   renderDash();
+  if(id==='orders') {renderOA();updatePB();}
+  if(id==='fin')    renderFin();
+  if(id==='set')    loadSets();
+  if(id==='qr')     genQR();
+}
+
+function renderDash(){
+  const td=new Date().toDateString();
+  const toO=DB.orders.filter(o=>new Date(o.time).toDateString()===td);
+  const allR=DB.orders.filter(o=>o.status==='done').reduce((s,o)=>s+o.total,0);
+  const todR=toO.filter(o=>o.status==='done').reduce((s,o)=>s+o.total,0);
+  const pnd=DB.orders.filter(o=>o.status==='pending').length;
+  document.getElementById('dstats').innerHTML=`
+    <div class="scard"><div class="snum">${DB.orders.length}</div><div class="slbl">ອໍເດີທັງໝົດ</div></div>
+    <div class="scard"><div class="snum" style="color:var(--err)">${pnd}</div><div class="slbl">⏳ ລໍຖ້າ</div></div>
+    <div class="scard"><div class="snum">${fmt(todR)}</div><div class="slbl">ລາຍໄດ້ວັນນີ້</div></div>
+    <div class="scard"><div class="snum">${fmt(allR)}</div><div class="slbl">ລາຍໄດ້ທັງໝົດ</div></div>`;
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toDateString();const r=DB.orders.filter(o=>new Date(o.time).toDateString()===ds&&o.status==='done').reduce((s,o)=>s+o.total,0);days.push({l:d.toLocaleDateString('lo',{weekday:'short'}),r});}
+  const mx=Math.max(...days.map(d=>d.r),1);
+  document.getElementById('rch').innerHTML=days.map(d=>`<div class="rbar" style="height:${Math.max(3,Math.round((d.r/mx)*100))}%;background:${d.r>0?'var(--gold)':'var(--sur)'}"><span class="rlbl">${d.l}</span>${d.r>0?`<span class="rval">${fmt(d.r)}</span>`:''}</div>`).join('');
+  const rec=[...DB.orders].reverse().slice(0,8);
+  document.getElementById('recO').innerHTML=`<table class="otbl"><thead><tr><th>#</th><th>ໂຕ໊ະ</th><th>ຍອດ</th><th>ສະຖານະ</th><th>ຈັດການ</th></tr></thead><tbody>
+  ${rec.map(o=>`<tr><td>#${o.id}</td><td>${o.table}</td><td style="font-weight:800;color:var(--gold)">${fmt(o.total)} ກີບ</td>
+  <td><span class="badge ${o.status==='done'?'bok2':'bpend'}">${o.status==='done'?'✅':'⏳'}</span></td>
+  <td>${o.status==='pending'?`<button class="btn bok bsm" onclick="markD(${o.id})">✅</button>`:'—'}</td></tr>`).join('')}</tbody></table>`;
+  updatePB();
+}
+
+// ── MENU ADMIN ──
+let eimg='';
+function renderAMenu(){
+  const q=(document.getElementById('msearch')||{}).value?.toLowerCase()||'';
+  const list=DB.menu.filter(m=>!q||m.nlo.includes(q)||m.nen.toLowerCase().includes(q));
+  document.getElementById('admenu').innerHTML=list.map(m=>`
+    <div class="mac">
+      <div class="mth">${m.img?`<img src="${m.img}">`:`${ce(m.cat)}`}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:10px;color:var(--tx3)">${cl(m.cat)}</div>
+        <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.nlo}</div>
+        <div style="font-size:12px;color:var(--gold);font-weight:700;margin-top:1px">${fmt(m.price)} ກີບ</div>
+        <span class="badge ${m.st==='available'?'bok2':'bout'}">${m.st==='available'?'✅ ມີ':'❌ ໝົດ'}</span>
+      </div>
+      <div style="display:flex;gap:5px;flex-direction:column;flex-shrink:0">
+        <button class="btn bs bsm" onclick="editM(${m.id})">✏</button>
+        <button class="btn bd2 bsm" onclick="delM(${m.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+function clrForm(){
+  document.getElementById('eid').value='';
+  ['mnlo','mnen','mnzh','mpr','mdlo','mden','mdzh'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mcat').value='beer';
+  document.getElementById('mst').value='available';
+  document.getElementById('mip').style.display='none';
+  eimg='';
+}
+function editM(id){
+  const m=DB.menu.find(x=>x.id===id);if(!m)return;
+  document.getElementById('eid').value=id;
+  document.getElementById('mnlo').value=m.nlo;
+  document.getElementById('mnen').value=m.nen;
+  document.getElementById('mnzh').value=m.nzh;
+  document.getElementById('mpr').value=m.price;
+  document.getElementById('mdlo').value=m.dlo||'';
+  document.getElementById('mden').value=m.den||'';
+  document.getElementById('mdzh').value=m.dzh||'';
+  document.getElementById('mcat').value=m.cat;
+  document.getElementById('mst').value=m.st;
+  eimg=m.img||'';
+  if(m.img){const p=document.getElementById('mip');p.src=m.img;p.style.display='block';}
+  toast('✏ '+m.nlo);
+}
+async function saveMenu(){
+  const id=document.getElementById('eid').value;
+  const item={nlo:document.getElementById('mnlo').value.trim(),nen:document.getElementById('mnen').value.trim(),nzh:document.getElementById('mnzh').value.trim(),
+    price:parseInt(document.getElementById('mpr').value)||0,
+    dlo:document.getElementById('mdlo').value.trim(),den:document.getElementById('mden').value.trim(),dzh:document.getElementById('mdzh').value.trim(),
+    cat:document.getElementById('mcat').value,st:document.getElementById('mst').value,img:eimg};
+  if(!item.nlo){toast('⚠ ກະລຸນາຂຽນຊື່');return;}
+  if(!item.price){toast('⚠ ກະລຸນາໃສ່ລາຄາ');return;}
+  if(id){const i=DB.menu.findIndex(x=>x.id==id);if(i>-1)DB.menu[i]={...DB.menu[i],...item};}
+  else{item.id=DB.nMid++;DB.menu.push(item);}
+  // Push immediately → all other devices poll & get updated menu + images
+  schedulePush();
+  clrForm();renderAMenu();renderMenu();
+  toast('✅ ບັນທຶກ + Sync → ທຸກ device ໄດ້ຮັບທັນທີ');
+}
+async function delM(id){
+  if(!confirm('ລຶບ?'))return;
+  DB.menu=DB.menu.filter(x=>x.id!==id);
+  schedulePush();renderAMenu();renderMenu();toast('🗑 ລຶບ + Sync');
+}
+function prevImg(input){
+  const f=input.files[0];if(!f)return;
+  // Compress image for faster sync
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  const img=new Image();
+  img.onload=()=>{
+    const max=800;
+    let w=img.width,h=img.height;
+    if(w>max){h=Math.round(h*max/w);w=max;}
+    if(h>max){w=Math.round(w*max/h);h=max;}
+    canvas.width=w;canvas.height=h;
+    ctx.drawImage(img,0,0,w,h);
+    eimg=canvas.toDataURL('image/jpeg',0.75);
+    const p=document.getElementById('mip');p.src=eimg;p.style.display='block';
+  };
+  img.src=URL.createObjectURL(f);
+}
+
+// ── ORDERS ──
+function renderOA(){
+  const f=(document.getElementById('ofilt')||{}).value||'all';
+  const list=f==='all'?DB.orders:DB.orders.filter(o=>o.status===f);
+  document.getElementById('obody').innerHTML=[...list].reverse().map(o=>`
+    <tr style="${o.status==='pending'?'background:rgba(200,151,58,.04)':''}">
+      <td>#${o.id}</td><td>ໂຕ໊ະ ${o.table}</td>
+      <td style="max-width:150px;font-size:10px">${o.items.map(i=>i.nlo+'×'+i.qty).join(', ')}</td>
+      <td style="font-weight:800;color:var(--gold)">${fmt(o.total)} ກີບ</td>
+      <td style="font-size:10px">${new Date(o.time).toLocaleString('lo')}</td>
+      <td><span class="badge ${o.status==='done'?'bok2':'bpend'}">${o.status==='done'?'✅':'⏳'}</span></td>
+      <td style="display:flex;gap:3px;flex-wrap:wrap">
+        ${o.status==='pending'?`<button class="btn bok bsm" onclick="markD(${o.id})">✅</button>`:''}
+        <button class="btn bs bsm" onclick="prtO(${o.id})">🖨</button>
+        <button class="btn bd2 bsm" onclick="delO(${o.id})">🗑</button>
+      </td>
+    </tr>`).join()||'<tr><td colspan="7" style="text-align:center;color:var(--tx3);padding:18px">ບໍ່ມີ</td></tr>';
+  updatePB();
+}
+async function markD(id){
+  const o=DB.orders.find(x=>x.id===id);
+  if(o){o.status='done';schedulePush();renderOA();renderDash();toast('✅ #'+id+' ສຳເລັດ · Sync');}
+}
+async function delO(id){
+  if(!confirm('ລຶບ?'))return;
+  DB.orders=DB.orders.filter(x=>x.id!==id);schedulePush();renderOA();
+}
+async function clrO(){
+  DB.orders=[];DB.nOid=1;knownOIDs.clear();
+  schedulePush();renderOA();renderDash();toast('🗑 ລ້າງ + Sync');
+}
+
+// ── FINANCE ──
+function renderFin(){
+  const inc=DB.finance.filter(f=>f.type==='income').reduce((s,f)=>s+f.amount,0);
+  const exp=DB.finance.filter(f=>f.type==='expense').reduce((s,f)=>s+f.amount,0);
+  const oR=DB.orders.filter(o=>o.status==='done').reduce((s,o)=>s+o.total,0);
+  document.getElementById('fstats').innerHTML=`
+    <div class="scard"><div class="snum" style="color:var(--ok)">${fmt(inc+oR)}</div><div class="slbl">💚 ລາຍຮັບລວມ</div></div>
+    <div class="scard"><div class="snum" style="color:var(--err)">${fmt(exp)}</div><div class="slbl">🔴 ລາຍຈ່າຍ</div></div>
+    <div class="scard"><div class="snum">${fmt(inc+oR-exp)}</div><div class="slbl">💰 ກຳໄລ</div></div>
+    <div class="scard"><div class="snum">${fmt(oR)}</div><div class="slbl">🧾 ຈາກອໍເດີ</div></div>`;
+  document.getElementById('fbody').innerHTML=[...DB.finance].reverse().map(f=>`
+    <tr><td style="font-size:10px">${new Date(f.time).toLocaleString('lo')}</td>
+    <td><span class="badge ${f.type==='income'?'bok2':'bpend'}">${f.type==='income'?'💚':'🔴'}</span></td>
+    <td>${f.desc}</td><td style="font-weight:700">${fmt(f.amount)} ກີບ</td></tr>`).join()||'<tr><td colspan="4" style="text-align:center;color:var(--tx3);padding:16px">ບໍ່ມີ</td></tr>';
+}
+async function addFin(){
+  const type=document.getElementById('ftype').value;
+  const amt=parseInt(document.getElementById('famt').value)||0;
+  const dsc=document.getElementById('fdsc').value.trim();
+  if(!amt||!dsc){toast('⚠ ກວດຄືນ');return;}
+  DB.finance.push({id:DB.nFid++,type,amount:amt,desc:dsc,time:new Date().toISOString()});
+  document.getElementById('famt').value='';document.getElementById('fdsc').value='';
+  schedulePush();renderFin();toast('✅ ບັນທຶກ + Sync');
+}
+async function clrFin(){
+  DB.finance=[];DB.nFid=1;schedulePush();renderFin();toast('🗑 ລ້າງ');
+}
+
+// ── SETTINGS ──
+function loadSets(){
+  const s=DB.settings;
+  document.getElementById('snlo').value=s.nameLo||'';
+  document.getElementById('snen').value=s.nameEn||'';
+  document.getElementById('snzh').value=s.nameZh||'';
+  document.getElementById('sph').value=s.phone||'';
+  document.getElementById('sadd').value=s.address||'';
+  if(s.logo){document.getElementById('lp').src=s.logo;document.getElementById('lp').style.display='block';document.getElementById('lph').style.display='none';}
+}
+async function saveSets(){
+  DB.settings.nameLo=document.getElementById('snlo').value;
+  DB.settings.nameEn=document.getElementById('snen').value;
+  DB.settings.nameZh=document.getElementById('snzh').value;
+  DB.settings.phone=document.getElementById('sph').value;
+  DB.settings.address=document.getElementById('sadd').value;
+  schedulePush();updateShop();toast('✅ ບັນທຶກ + Sync → ທຸກ device ໄດ້ຮັບທັນທີ');
+}
+function upLogo(input){
+  const f=input.files[0];if(!f)return;
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  const img=new Image();
+  img.onload=()=>{
+    const s=Math.min(img.width,img.height,400);
+    canvas.width=s;canvas.height=s;
+    ctx.drawImage(img,0,0,s,s);
+    DB.settings.logo=canvas.toDataURL('image/jpeg',0.8);
+    document.getElementById('lp').src=DB.settings.logo;
+    document.getElementById('lp').style.display='block';
+    document.getElementById('lph').style.display='none';
+    schedulePush();updateShop();toast('✅ Logo + Sync → ທຸກ device ໄດ້ຮັບທັນທີ');
+  };
+  img.src=URL.createObjectURL(f);
+}
+async function chPass(){
+  const u=document.getElementById('nu').value.trim();
+  const p=document.getElementById('np').value;
+  if(!u||!p){toast('ກະລຸນາປ້ອນ');return;}
+  DB.settings.username=u;DB.settings.password=p;
+  schedulePush();toast('✅ ປ່ຽນ + Sync');
+}
+
+// ── QR ──
+function genQR(){
+  const url=window.location.href.split('#')[0];
+  document.getElementById('qurl').textContent=url;
+  const el=document.getElementById('qrc');el.innerHTML='';
+  try{new QRCode(el,{text:url,width:200,height:200,colorDark:'#0d0d0d',colorLight:'#f5e6c8',correctLevel:QRCode.CorrectLevel.H});}catch(e){}
+}
+function dlQR(){
+  const img=document.querySelector('#qrc img');
+  if(!img)return;
+  const a=document.createElement('a');a.download='anong-qr.png';a.href=img.src;a.click();
+}
+function shareUrl(){
+  const url=window.location.href;
+  if(navigator.share)navigator.share({title:'ອານົງເບຍສົດ',url});
+  else{navigator.clipboard.writeText(url);toast('📋 ຄັດລອກ URL');}
+}
+function expData(){
+  const b=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='anong_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+
+// ================================================================
+// CUSTOMER MENU
+// ================================================================
+let cart=[], mItem=null, mQty=1;
+
+function updateShop(){
+  const s=DB.settings;
+  const nm={lo:s.nameLo,en:s.nameEn,zh:s.nameZh}[lang]||s.nameLo;
+  document.getElementById('sname').textContent=nm;
+  document.getElementById('ssub').textContent='📍 '+s.address;
+  const lg=document.getElementById('slogo');
+  // Update logo live — replaces whatever was there
+  if(s.logo){
+    lg.innerHTML=`<img src="${s.logo}" style="width:100%;height:100%;object-fit:cover;border-radius:10px">`;
+  } else {
+    lg.innerHTML='🍺';
+  }
+}
+
+function renderMenu(){
+  if(!DB) return;
+  updateShop();
+  // Category nav
+  document.getElementById('catnav').innerHTML=CATS.map(c=>{
+    const has=DB.menu.some(m=>m.cat===c);
+    return has?`<button class="catbtn" onclick="scrollCat('${c}')">${cl(c)}</button>`:'';
+  }).join('');
+
+  const wrap=document.getElementById('mcont');
+  // Preserve scroll position
+  const scrollY=window.scrollY;
+  wrap.innerHTML='';
+  CATS.forEach(cat=>{
+    const items=DB.menu.filter(m=>m.cat===cat);
+    if(!items.length)return;
+    const sec=document.createElement('div');
+    sec.className='csec';sec.id='cat-'+cat;
+    sec.innerHTML=`<div class="chtitle">${cl(cat)}</div><div class="igrid">${items.map(renderCard).join('')}</div>`;
+    wrap.appendChild(sec);
+  });
+  document.getElementById('tlbl').textContent=t('tlbl');
+  // Restore scroll
+  window.scrollTo(0,scrollY);
+}
+
+function renderCard(m){
+  const ic=cart.find(c=>c.id===m.id);
+  const qty=ic?ic.qty:0;
+  const out=m.st!=='available';
+  return `<div class="mcard" onclick="openModal(${m.id})">
+    <div class="cimg">
+      ${m.img?`<img src="${m.img}" alt="${mn(m)}" loading="lazy">`:`<div class="noimg">${ce(m.cat)}</div>`}
+      ${out?`<span class="cbadge out">ໝົດ</span>`:qty>0?`<span class="cbadge">×${qty}</span>`:''}
+    </div>
+    <div class="cbody">
+      <div class="cname">${mn(m)}</div>
+      <div class="cdesc">${md(m)||''}</div>
+      <div class="cfoot">
+        <div><div class="cprice">${fmt(m.price)}</div><div class="ccur">${t('cur')}</div></div>
+        <button class="addbtn" ${out?'disabled':''} onclick="event.stopPropagation();qAdd(${m.id})">+</button>
+      </div>
+    </div>
+  </div>`;
+}
+function scrollCat(c){
+  const el=document.getElementById('cat-'+c);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function qAdd(id){
+  const m=DB.menu.find(x=>x.id===id);if(!m||m.st!=='available')return;
+  addC(m,1);
+}
+function addC(item,qty){
+  const ex=cart.find(c=>c.id===item.id);
+  if(ex)ex.qty+=qty;else cart.push({...item,qty});
+  // Re-render only cards (not full page) for performance
+  renderMenu();updateCC();toast('✅ '+mn(item)+' ×'+qty);
+}
+function updateCC(){
+  const tot=cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('ccount').textContent=tot;
+  const b=document.getElementById('mb');if(b)b.textContent=tot;
+}
+
+// ── CART ──
+function openCart(){document.getElementById('cov').classList.add('on');document.getElementById('cdraw').classList.add('on');renderCart();}
+function closeCart(){document.getElementById('cov').classList.remove('on');document.getElementById('cdraw').classList.remove('on');}
+function renderCart(){
+  document.getElementById('ctitle').textContent=t('ct');
+  const ii=document.getElementById('citems'),ff=document.getElementById('cfoot');
+  if(!cart.length){ii.innerHTML=`<div class="ecart"><div class="ei">🛒</div><p>${t('ec')}</p></div>`;ff.innerHTML='';return;}
+  ii.innerHTML=cart.map(c=>`
+    <div class="citem">
+      <div class="cthumb">${c.img?`<img src="${c.img}">`:`${ce(c.cat)}`}</div>
+      <div class="ciinfo">
+        <div class="cinm">${mn(c)}</div>
+        <div class="cipr">${fmt(c.price*c.qty)} ${t('cur')}</div>
+        <div class="cictrl">
+          <button onclick="cq(${c.id},-1)">−</button>
+          <span class="ciqty">${c.qty}</span>
+          <button onclick="cq(${c.id},1)">+</button>
+          <button class="cirem" onclick="cr(${c.id})">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+  const tot=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  ff.innerHTML=`<div class="osum">
+    ${cart.map(c=>`<div class="srow"><span>${mn(c)} ×${c.qty}</span><span>${fmt(c.price*c.qty)} ${t('cur')}</span></div>`).join('')}
+    <div class="srow tot"><span>${t('tot')}</span><span>${fmt(tot)} ${t('cur')}</span></div>
+  </div><button class="cobtn" onclick="placeOrder()">${t('co')}</button>`;
+}
+function cq(id,d){
+  const item=cart.find(c=>c.id===id);if(!item)return;
+  item.qty+=d;if(item.qty<=0)cart=cart.filter(c=>c.id!==id);
+  renderCart();updateCC();renderMenu();
+}
+function cr(id){cart=cart.filter(c=>c.id!==id);renderCart();updateCC();renderMenu();}
+
+async function placeOrder(){
+  if(!cart.length)return;
+  const table=document.getElementById('tnum').value||'01';
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const order={
+    id:DB.nOid++,table,
+    items:cart.map(c=>({id:c.id,nlo:c.nlo,nen:c.nen,price:c.price,qty:c.qty})),
+    total,time:new Date().toISOString(),status:'pending'
+  };
+  DB.orders.push(order);
+  knownOIDs.add(order.id);
+  try{const my=JSON.parse(sessionStorage.getItem('myO')||'[]');my.push(order);sessionStorage.setItem('myO',JSON.stringify(my));}catch(e){}
+  // Push IMMEDIATELY (no debounce) so admin gets it instantly
+  lastHash='';await doPush();
+  cart=[];renderCart();updateCC();renderMenu();closeCart();
+  showOK(order);
+}
+
+// ── MODAL ──
+function openModal(id){
+  const m=DB.menu.find(x=>x.id===id);if(!m)return;
+  mItem=m;mQty=1;
+  document.getElementById('mnm').textContent=mn(m);
+  document.getElementById('mds').textContent=md(m)||'';
+  document.getElementById('mpr').textContent=fmt(m.price)+' '+t('cur');
+  document.getElementById('mqn').textContent=1;
+  document.getElementById('madd').textContent=t('ac');
+  document.getElementById('madd').disabled=m.st!=='available';
+  document.getElementById('mimg').innerHTML=m.img
+    ?`<div class="mimgw"><img src="${m.img}"></div>`
+    :`<div class="mnoimgp">${ce(m.cat)}</div>`;
+  document.getElementById('imodal').classList.add('on');
+}
+function closeModal(){document.getElementById('imodal').classList.remove('on');mItem=null;}
+function mqc(d){mQty=Math.max(1,mQty+d);document.getElementById('mqn').textContent=mQty;}
+function addModal(){if(!mItem)return;addC(mItem,mQty);closeModal();}
+
+// ── ORDER SUCCESS ──
+function showOK(order){
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;top:26px;background:rgba(0,0,0,.85);z-index:500;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(10px)';
+  const box=document.createElement('div');
+  box.style.cssText='background:var(--dk2);border-radius:20px;padding:28px 22px;max-width:370px;width:100%;text-align:center;border:1px solid var(--bd2);';
+  box.innerHTML=`
+    <div style="font-size:54px;margin-bottom:11px">✅</div>
+    <h2 style="font-size:19px;font-weight:800;color:var(--tx);margin-bottom:5px">ສັ່ງສຳເລັດ!</h2>
+    <p style="color:var(--tx3);font-size:12px;margin-bottom:3px">Order #${order.id} | ໂຕ໊ະ ${order.table}</p>
+    <p style="color:var(--gold);font-size:11px;margin-bottom:14px">☁ ສົ່ງ Real-time ຫາ Admin ທັນທີ ✅</p>
+    <div style="background:var(--dk3);border-radius:10px;padding:12px 14px;margin-bottom:14px;text-align:left;border:1px solid var(--bd)">
+      ${order.items.map(i=>`<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px"><span style="color:var(--tx2)">${i.nlo} ×${i.qty}</span><span style="font-weight:800;color:var(--gold)">${fmt(i.price*i.qty)} ກີບ</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:8px 0 0;font-size:14px;font-weight:800;border-top:1px solid var(--bd);margin-top:6px;color:var(--gold)"><span>ຍອດ</span><span>${fmt(order.total)} ກີບ</span></div>
+    </div>
+    <p style="font-size:11px;color:var(--tx3);margin-bottom:15px">ກະລຸນາລໍຖ້າ ທາງຮ້ານຈະຮີບຈັດໃຫ້ 🙏</p>
+    <button onclick="this.closest('[style*=fixed]').remove()" style="width:100%;padding:13px;background:var(--gold);color:#000;border:none;border-radius:10px;font-size:14px;font-family:inherit;font-weight:800;cursor:pointer;margin-bottom:8px">OK</button>
+    <button onclick="myOrd();this.closest('[style*=fixed]').remove()" style="width:100%;padding:9px;background:transparent;color:var(--tx3);border:none;font-size:12px;cursor:pointer">📋 ເບິ່ງລາຍການ</button>`;
+  ov.appendChild(box);
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+}
+
+// ── MY ORDERS ──
+function myOrd(){
+  const myO=JSON.parse(sessionStorage.getItem('myO')||'[]');
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;top:26px;background:rgba(0,0,0,.75);z-index:400;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(7px)';
+  ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  const p=document.createElement('div');
+  p.style.cssText='background:var(--dk2);border-radius:20px 20px 0 0;width:100%;max-width:500px;max-height:80vh;display:flex;flex-direction:column;border:1px solid var(--bd);';
+  const hdr=`<div style="padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:15px;font-weight:800">📋 ລາຍການທີ່ສັ່ງ</h2><button onclick="this.closest('[style]').remove()" style="background:var(--dk3);border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;color:var(--tx);font-size:14px">✕</button></div>`;
+  const body=myO.length===0?`<div style="text-align:center;padding:44px;color:var(--tx3)"><div style="font-size:44px;opacity:.4">📋</div><p>ຍັງບໍ່ໄດ້ສັ່ງ</p></div>`
+    :`<div style="overflow-y:auto;flex:1;padding:13px">${[...myO].reverse().map(o=>{
+      const live=DB.orders.find(x=>x.id===o.id);
+      const st=live?live.status:o.status;
+      return `<div style="background:var(--dk3);border-radius:12px;padding:13px;margin-bottom:9px;border:1px solid ${st==='done'?'rgba(46,204,113,.25)':'var(--bd)'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+          <span style="font-weight:800;font-size:13px">ໂຕ໊ະ ${o.table} | #${o.id}</span>
+          <span class="badge ${st==='done'?'bok2':'bpend'}">${st==='done'?'✅ ສຳເລັດ':'⏳ ດຳເນີນ'}</span>
+        </div>
+        ${o.items.map(i=>`<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0;color:var(--tx2)"><span>${i.nlo} ×${i.qty}</span><span style="color:var(--gold)">${fmt(i.price*i.qty)} ກີບ</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;border-top:1px solid var(--bd);margin-top:7px;padding-top:7px"><span style="color:var(--tx3)">ຍອດ</span><span style="color:var(--gold)">${fmt(o.total)} ກີບ</span></div>
+        <div style="font-size:10px;color:var(--tx3);margin-top:4px">${new Date(o.time).toLocaleString('lo')}</div>
+      </div>`;
+    }).join('')}</div>`;
+  p.innerHTML=hdr+body;ov.appendChild(p);document.body.appendChild(ov);
+}
+
+// ── ADMIN ORDER ALERT (new order from customer device) ──
+function showOAlert(order){
+  const ex=document.getElementById('oalert');if(ex)ex.remove();
+  const d=document.createElement('div');d.id='oalert';d.className='oalert';
+  d.innerHTML=`
+    <div style="display:flex;gap:9px;align-items:flex-start">
+      <span style="font-size:26px">🔔</span>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:12px;color:var(--gold);margin-bottom:3px">ອໍເດີໃໝ່! Real-time ✅</div>
+        <div style="font-size:11px;color:var(--tx2)">ໂຕ໊ະ ${order.table} | #${order.id}</div>
+        <div style="font-size:10px;color:var(--tx3)">${order.items.map(i=>i.nlo+'×'+i.qty).join(', ')}</div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold);margin-top:3px">${fmt(order.total)} ກີບ</div>
+      </div>
+      <button onclick="document.getElementById('oalert').remove()" style="background:none;border:none;color:var(--tx3);cursor:pointer;font-size:15px;line-height:1">✕</button>
+    </div>
+    <div style="margin-top:9px;display:flex;gap:5px">
+      <button onclick="jmpOrd();document.getElementById('oalert').remove()" style="flex:1;padding:7px;background:var(--gold);color:#000;border:none;border-radius:7px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:800">📋 ດູ</button>
+      <button onclick="markD(${order.id});document.getElementById('oalert').remove()" style="padding:7px 10px;background:rgba(46,204,113,.15);color:var(--ok);border:1px solid rgba(46,204,113,.25);border-radius:7px;font-size:11px;cursor:pointer">✅</button>
+      <button onclick="document.getElementById('oalert').remove()" style="padding:7px 9px;background:var(--sur);border:1px solid var(--bd);color:var(--tx3);border-radius:7px;font-size:11px;cursor:pointer">ປິດ</button>
+    </div>`;
+  document.body.appendChild(d);
+  // Notification sound
+  try{const ac=new(window.AudioContext||window.webkitAudioContext)();[880,660,880].forEach((f,i)=>{const o=ac.createOscillator();const g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.15+.12);o.start(ac.currentTime+i*.15);o.stop(ac.currentTime+i*.15+.15);});}catch(e){}
+  setTimeout(()=>{const el=document.getElementById('oalert');if(el)el.remove();},12000);
+}
+function jmpOrd(){
+  const tabs=document.querySelectorAll('.atab');
+  tabs.forEach(b=>{if(b.textContent.includes('ອໍເດີ'))b.click();});
+}
+
+// ── PRINT ──
+function prtO(id){
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;
+  const s=DB.settings;
+  const w=window.open('','_blank','width=400,height=600');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ໃບບິນ #${o.id}</title>
+  <style>body{font-family:'Noto Sans Lao',sans-serif;padding:18px;max-width:280px;margin:0 auto;font-size:12px}
+  h2{text-align:center;margin-bottom:2px}p{text-align:center;color:#666;font-size:10px;margin:2px 0}
+  hr{border:none;border-top:1px dashed #aaa;margin:8px 0}table{width:100%;border-collapse:collapse}
+  td{padding:3px 0}.r{text-align:right}.tot{font-weight:800;font-size:14px;border-top:2px solid #000;padding-top:5px}</style></head>
+  <body><h2>${s.nameLo}</h2><p>${s.address}</p><p>${s.phone}</p><hr>
+  <p style="text-align:left">ໂຕ໊ະ: <b>${o.table}</b> | #${o.id}</p>
+  <p style="text-align:left">${new Date(o.time).toLocaleString('lo')}</p><hr>
+  <table>${o.items.map(i=>`<tr><td>${i.nlo}</td><td class="r">×${i.qty}</td><td class="r">${fmt(i.price*i.qty)}</td></tr>`).join('')}</table><hr>
+  <table><tr><td class="tot">ຍອດ</td><td class="tot r">${fmt(o.total)} ກີບ</td></tr></table>
+  <p style="margin-top:14px">ຂອບໃຈ 🙏</p>
+  <script>window.print();setTimeout(()=>window.close(),1200)<\/script></body></html>`);
+}
+function prtAll(){
+  const s=DB.settings;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ລາຍການ</title>
+  <style>body{font-family:'Noto Sans Lao',sans-serif;padding:18px;font-size:11px}
+  table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#0d0d0d;color:#fff}</style></head>
+  <body><h2>${s.nameLo}</h2><p>${new Date().toLocaleString('lo')}</p>
+  <table><thead><tr><th>#</th><th>ໂຕ໊ະ</th><th>ລາຍການ</th><th>ຍອດ</th><th>ເວລາ</th><th>ສະຖານະ</th></tr></thead>
+  <tbody>${[...DB.orders].reverse().map(o=>`<tr><td>${o.id}</td><td>${o.table}</td><td>${o.items.map(i=>i.nlo+'×'+i.qty).join(', ')}</td><td>${fmt(o.total)}</td><td>${new Date(o.time).toLocaleString('lo')}</td><td>${o.status==='done'?'✅':'⏳'}</td></tr>`).join('')}</tbody>
+  </table><script>window.print()<\/script></body></html>`);
+}
+
+// ── UTILS ──
+function fmt(n){return Number(n).toLocaleString('lo-LA');}
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('on');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2700);
+}
+
+// ── START ──
+init();
+</script>
+</body>
+</html>
